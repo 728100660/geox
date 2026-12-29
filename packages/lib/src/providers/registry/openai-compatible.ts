@@ -20,7 +20,21 @@ export interface OpenAICompatibleConfig {
 	researchModel?: string;
 	researchModelEnv?: string;
 	supportsWebSearch?: boolean;
+	/** Body fields that turn on parameter-based web search (e.g. DashScope's `enable_search`). */
 	webSearchBody?: Record<string, unknown>;
+	/** Server-side search tools declared in the chat body (e.g. DeepSeek's `deepseek_web_search`). */
+	webSearchTools?: unknown[];
+	/**
+	 * Providers whose grounded runs use a different endpoint (Moonshot's Responses API).
+	 * Used only by `run`, not by structured research, which stays on Chat Completions.
+	 */
+	webSearchRequest?: (
+		model: string,
+		prompt: string,
+		maxOutputTokens: number,
+	) => { path: string; body: Record<string, unknown> };
+	/** The queries the provider ran during a grounded run, when it reports them. */
+	webQueries?: (data: any) => string[];
 	requiresVersion?: boolean;
 }
 
@@ -29,12 +43,8 @@ function baseUrl(config: OpenAICompatibleConfig): string {
 	return (override || config.baseUrl).replace(/\/+$/, "");
 }
 
-function chatUrl(config: OpenAICompatibleConfig): string {
-	return `${baseUrl(config)}/chat/completions`;
-}
-
-async function chat(config: OpenAICompatibleConfig, body: object): Promise<any> {
-	const res = await fetch(chatUrl(config), {
+async function chat(config: OpenAICompatibleConfig, body: object, path = "/chat/completions"): Promise<any> {
+	const res = await fetch(`${baseUrl(config)}${path}`, {
 		method: "POST",
 		headers: {
 			Authorization: `Bearer ${getCredential(config.envKey)}`,
@@ -52,14 +62,46 @@ function withSchemaInstructions(prompt: string, schema: z.ZodType): string {
 	return `${prompt}\n\nRespond with a single JSON object, and nothing else, that conforms to this JSON Schema:\n${JSON.stringify(z.toJSONSchema(schema))}`;
 }
 
+function asArray(value: unknown): any[] {
+	return Array.isArray(value) ? value : [];
+}
+
 function searchProven(data: any): boolean {
 	const usage = data?.usage;
 	const count =
 		usage?.x_tools?.search?.count ??
 		usage?.tool_usage?.web_search ??
 		usage?.tool_usage?.web_search_call ??
-		usage?.prompt_tokens_details?.web_search;
-	return Number(count) > 0;
+		usage?.prompt_tokens_details?.web_search ??
+		usage?.server_tool_use?.tool_search;
+	if (Number(count) > 0) return true;
+	return (
+		asArray(data?.output).some((item: any) => item?.type === "web_search_call") ||
+		asArray(data?.choices?.[0]?.message?.server_tool_calls).length > 0
+	);
+}
+
+function requestFor(
+	config: OpenAICompatibleConfig,
+	version: string,
+	prompt: string,
+	maxOutputTokens: number,
+	webSearch: boolean,
+): { path: string; body: Record<string, unknown> } {
+	if (webSearch && config.webSearchRequest) {
+		return config.webSearchRequest(version, prompt, maxOutputTokens);
+	}
+	return {
+		path: "/chat/completions",
+		body: {
+			model: version,
+			messages: [{ role: "user", content: prompt }],
+			max_tokens: maxOutputTokens,
+			...(webSearch
+				? { ...(config.webSearchBody ?? {}), ...(config.webSearchTools ? { tools: config.webSearchTools } : {}) }
+				: {}),
+		},
+	};
 }
 
 export function openaiCompatibleProvider(config: OpenAICompatibleConfig): Provider {
@@ -90,17 +132,15 @@ export function openaiCompatibleProvider(config: OpenAICompatibleConfig): Provid
 				);
 			}
 			const webSearch = (options?.webSearch ?? false) && config.supportsWebSearch === true;
-			const body: Record<string, unknown> = {
-				model: version,
-				messages: [{ role: "user", content: prompt }],
-				max_tokens: maxOutputTokens,
-				...(webSearch ? (config.webSearchBody ?? {}) : {}),
-			};
-			const data = await chat(config, body);
-			warnIfOutputCapped(config.id, version, data?.choices?.[0]?.finish_reason);
+			const { path, body } = requestFor(config, version, prompt, maxOutputTokens, webSearch);
+			const data = await chat(config, body, path);
+			warnIfOutputCapped(config.id, version, data?.choices?.[0]?.finish_reason ?? data?.incomplete_details?.reason);
 			return {
 				rawOutput: data,
-				webQueries: reportedWebQueries([], { webSearch, searchProven: searchProven(data) }),
+				webQueries: reportedWebQueries(webSearch && config.webQueries ? config.webQueries(data) : [], {
+					webSearch,
+					searchProven: searchProven(data),
+				}),
 				modelVersion: data?.model ?? version,
 			};
 		},
@@ -117,6 +157,9 @@ export function openaiCompatibleProvider(config: OpenAICompatibleConfig): Provid
 				);
 			}
 			const enabled = webSearch && config.supportsWebSearch === true;
+			// DeepSeek rejects `response_format: json_object` alongside its server
+			// search tool, so tools stay out of structured research. Parameter-based
+			// search bodies remain compatible with JSON mode.
 			const body: Record<string, unknown> = {
 				model,
 				messages: [{ role: "user", content: withSchemaInstructions(prompt, schema) }],

@@ -175,7 +175,8 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		scope: "server",
 		requiredBy: "dynamic-scrape-targets",
 		provider: "deepseek-api",
-		description: "DeepSeek API key.",
+		description:
+			"DeepSeek API key. DeepSeek tracking works without `:online`; `:online` declares the `deepseek_web_search` server tool, which requires `deepseek-flash`.",
 	},
 	{
 		name: "DEEPSEEK_BASE_URL",
@@ -215,7 +216,8 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		scope: "server",
 		requiredBy: "dynamic-scrape-targets",
 		provider: "moonshot-api",
-		description: "Moonshot (Kimi) API key.",
+		description:
+			"Moonshot (Kimi) API key. `:online` runs switch to the Responses API with the `web_search` tool, available on Kimi K3-series models.",
 	},
 	{
 		name: "MOONSHOT_BASE_URL",

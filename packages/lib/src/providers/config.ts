@@ -33,7 +33,7 @@ export const API_PROVIDER_MAX_OUTPUT_TOKENS: Record<string, number> = {
 
 /** A clipped answer stores as a real-looking run, so log it (without failing) to tune the caps. */
 export function warnIfOutputCapped(provider: string, model: string, finishReason: unknown): void {
-	if (finishReason === "length" || finishReason === "max_tokens") {
+	if (finishReason === "length" || finishReason === "max_tokens" || finishReason === "max_output_tokens") {
 		console.warn(
 			`[${provider}] hit the output cap on "${model}" (finish reason: ${finishReason}) — stored answer may be truncated`,
 		);

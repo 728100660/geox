@@ -557,6 +557,10 @@ export function extractCitationsFromOpenAICompatible(rawOutput: any): Citation[]
 			const cite = ann.url_citation ?? ann;
 			add(cite?.url, cite?.title);
 		}
+		// DeepSeek's server-side search reports its results per tool call.
+		for (const call of pluck(asArray(message?.server_tool_calls), "calls")) {
+			for (const source of asArray(call?.sources)) add(source?.url, source?.title);
+		}
 		const results = [
 			...asArray(message?.search_results),
 			...asArray(rawOutput?.search_info?.search_results),
@@ -565,6 +569,48 @@ export function extractCitationsFromOpenAICompatible(rawOutput: any): Citation[]
 		];
 		for (const result of results) {
 			add(result?.url ?? result?.link, result?.title ?? result?.site_name ?? result?.name);
+		}
+	});
+}
+
+/** Kimi answers in Chat Completions (`choices`) or, for online runs, the Responses API (`output`). */
+export function extractTextFromKimi(rawOutput: any): string {
+	return firstText("No text content found in Kimi output.", [
+		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
+		() => {
+			const parts = asArray(rawOutput?.output)
+				.filter((item: any) => item?.type === "message")
+				.flatMap((item: any) => asArray(item?.content))
+				.map((part: any) => textOrNull(part?.text))
+				.filter((text): text is string => !!text);
+			return parts.length > 0 ? parts.join("\n") : null;
+		},
+	]);
+}
+
+function addCitationAnnotations(add: AddCitation, annotations: unknown): void {
+	for (const ann of asArray(annotations)) {
+		if (ann?.type !== "url_citation") continue;
+		const cite = ann.url_citation ?? ann;
+		add(cite?.url, cite?.title);
+	}
+}
+
+function kimiSearchSources(item: any): any[] {
+	return item?.type === "web_search_call" ? asArray(item?.action?.sources) : [];
+}
+
+function kimiMessageAnnotations(item: any): any[] {
+	return item?.type === "message" ? asArray(item?.content).flatMap((part: any) => asArray(part?.annotations)) : [];
+}
+
+export function extractCitationsFromKimi(rawOutput: any): Citation[] {
+	const items = asArray(rawOutput?.output);
+	return collectCitations((add) => {
+		addCitationAnnotations(add, rawOutput?.choices?.[0]?.message?.annotations);
+		for (const item of items) {
+			addCitationAnnotations(add, kimiMessageAnnotations(item));
+			for (const source of kimiSearchSources(item)) add(source?.url, source?.title);
 		}
 	});
 }
@@ -709,7 +755,7 @@ const EXTRACTORS: Record<string, Extractor> = {
 	"deepseek-api": OPENAI_COMPATIBLE,
 	"dashscope-api": OPENAI_COMPATIBLE,
 	"hunyuan-api": OPENAI_COMPATIBLE,
-	"moonshot-api": OPENAI_COMPATIBLE,
+	"moonshot-api": { text: extractTextFromKimi, citations: extractCitationsFromKimi },
 	"ark-api": OPENAI_COMPATIBLE,
 	"qianfan-api": OPENAI_COMPATIBLE,
 	dataforseo: DATAFORSEO,

@@ -67,10 +67,10 @@ The Query Fan-Out page shows the web searches an engine ran while answering a pr
 | Mistral API | ✅ |
 | Gemini API | ✅ |
 | Z.ai API | – |
-| DeepSeek API | Unknown |
+| DeepSeek API | ✅ |
 | Alibaba Cloud Model Studio API | Unknown |
 | Tencent Hunyuan API | Unknown |
-| Moonshot API | Unknown |
+| Moonshot API | ✅ |
 | Volcengine Ark API | Unknown |
 | Baidu Qianfan API | Unknown |
 | OpenRouter | – |
@@ -240,10 +240,10 @@ These hit the provider API directly — cheaper per token than scrapers, but the
 | **Mistral API** (`MISTRAL_API_KEY`) | Mistral Small / Medium / Large, optional web search via the beta Conversations API | pass-through |
 | **Gemini API** (`GEMINI_API_KEY`) | Gemini models, optional Google Search grounding (Gemini-like, but not the real Gemini app) | pass-through |
 | **Z.ai API** (`ZAI_API_KEY`) | GLM models (`glm-5.2`, `glm-5.3`, ...), optional web search via Z.ai's `web_search` tool | pass-through |
-| **DeepSeek API** (`DEEPSEEK_API_KEY`) | `deepseek-chat`, `deepseek-reasoner` (no built-in web search) | pass-through |
+| **DeepSeek API** (`DEEPSEEK_API_KEY`) | `deepseek-flash`, optional server-side web search via the `deepseek_web_search` tool | pass-through |
 | **Alibaba Cloud Model Studio API** (`DASHSCOPE_API_KEY`) | Qwen models, optional web search via `enable_search` | pass-through |
 | **Tencent Hunyuan API** (`HUNYUAN_API_KEY`) | Hunyuan models via TokenHub, optional web search via `web_search_options` | pass-through |
-| **Moonshot API** (`MOONSHOT_API_KEY`) | Kimi models (no built-in web search on this route) | pass-through |
+| **Moonshot API** (`MOONSHOT_API_KEY`) | Kimi models, optional web search via the Responses API `web_search` tool (K3 series) | pass-through |
 | **Volcengine Ark API** (`ARK_API_KEY`) | Doubao models or inference endpoints, optional web search via `web_search_options` | pass-through |
 | **Baidu Qianfan API** (`QIANFAN_API_KEY`) | ERNIE models, optional web search via `web_search` | pass-through |
 | **OpenRouter** (`OPENROUTER_API_KEY`) | Any OpenRouter-hosted model (Claude, Llama, Mistral, etc.) | pass-through |
@@ -259,10 +259,10 @@ chatgpt:openai-api:gpt-6-luna:online
 mistral:mistral-api:mistral-medium-latest:online
 gemini:gemini-api:gemini-3.8-flash:online
 glm:zai-api:glm-5.2:online
-deepseek:deepseek-api:deepseek-chat
+deepseek:deepseek-api:deepseek-flash:online
 qwen:dashscope-api:qwen-plus:online
 hunyuan:hunyuan-api:hy4:online
-kimi:moonshot-api:kimi-k2.5
+kimi:moonshot-api:kimi-k3.1-pro:online
 doubao:ark-api:ep-your-endpoint-id:online
 ernie:qianfan-api:ernie-5.1:online
 claude:openrouter:anthropic/claude-haiku-5.5
@@ -288,7 +288,7 @@ For OpenAI, set `OPENAI_BASE_URL` to send requests somewhere other than the defa
 
 Elmo calls the Responses API, so the endpoint has to implement it, and `:online` targets also need its `web_search` tool.
 
-The Chinese direct API providers all use OpenAI-compatible Chat Completions. Each has a `*_BASE_URL` override for regional or international accounts; `ARK_RESEARCH_MODEL` supplies the Volcengine Ark model or endpoint id used for onboarding and the Opportunities report, since `SCRAPE_TARGETS` supplies one per target. `:online` enables each provider's built-in web search (Alibaba Cloud `enable_search`, Tencent `web_search_options`, Volcengine `web_search_options`, Baidu `web_search`); DeepSeek and Moonshot have no built-in web search on this route, so omit `:online` for them. None of these direct APIs reproduce the Chinese consumer apps' own retrieval and ranking — use a consumer-surface scraper when that's what you need to measure.
+The Chinese direct API providers mostly use OpenAI-compatible Chat Completions. Each has a `*_BASE_URL` override for regional or international accounts; `ARK_RESEARCH_MODEL` supplies the Volcengine Ark model or endpoint id used for onboarding and the Opportunities report, since `SCRAPE_TARGETS` supplies one per target. `:online` enables each provider's built-in web search: Alibaba Cloud `enable_search`, Tencent `web_search_options`, Volcengine `web_search_options`, Baidu `web_search`, DeepSeek's server-side `deepseek_web_search` tool (requires `deepseek-flash`, and is left out of JSON-mode onboarding research because DeepSeek rejects the two together), and Moonshot's `web_search` tool on the Responses API (Kimi's Chat Completions has no server-side search, so online targets post to `/v1/responses` instead). Both DeepSeek and Kimi report the queries they searched, so query fan-out is populated for them. None of these direct APIs reproduce the Chinese consumer apps' own retrieval and ranking — use a consumer-surface scraper when that's what you need to measure.
 
 For Gemini, `:online` turns on grounding with Google Search, which Google bills per search query on top of tokens. Get a key from [Google AI Studio](https://aistudio.google.com/apikey).
 

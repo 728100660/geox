@@ -79,10 +79,10 @@ Brand onboarding and the Opportunities report also need one direct LLM API key �
 | `GEMINI_API_KEY` | Google Gemini API key (from Google AI Studio) — enables Gemini tracking through the `gemini-api` provider |
 | `ZAI_API_KEY` | Z.ai API key — enables GLM tracking |
 | `ZAI_BASE_URL` | Z.ai API base URL. Defaults to `https://api.z.ai/api/paas/v4`; use `https://open.bigmodel.cn/api/paas/v4` for a mainland China (BigModel) account or `https://api.z.ai/api/coding/paas/v4` for a GLM Coding Plan key |
-| `DEEPSEEK_API_KEY` | DeepSeek API key — enables DeepSeek tracking (`DEEPSEEK_BASE_URL` overrides the default endpoint) |
+| `DEEPSEEK_API_KEY` | DeepSeek API key — enables DeepSeek tracking with optional `deepseek_web_search` on `deepseek-flash` (`DEEPSEEK_BASE_URL` overrides the default endpoint) |
 | `DASHSCOPE_API_KEY` | Alibaba Cloud Model Studio API key — enables Qwen tracking with optional `enable_search` (`DASHSCOPE_BASE_URL` overrides the default endpoint) |
 | `HUNYUAN_API_KEY` | Tencent Hunyuan API key via TokenHub — enables Hunyuan tracking with optional web search (`HUNYUAN_BASE_URL` overrides the default endpoint) |
-| `MOONSHOT_API_KEY` | Moonshot API key — enables Kimi tracking (`MOONSHOT_BASE_URL` overrides the default endpoint) |
+| `MOONSHOT_API_KEY` | Moonshot API key — enables Kimi tracking with optional web search through the Responses API `web_search` tool (Kimi K3 series; `MOONSHOT_BASE_URL` overrides the default endpoint) |
 | `ARK_API_KEY` | Volcengine Ark API key — enables Doubao tracking with optional web search (`ARK_BASE_URL` overrides the default endpoint); set `ARK_RESEARCH_MODEL` for onboarding and the Opportunities report |
 | `QIANFAN_API_KEY` | Baidu Qianfan API key — enables ERNIE tracking with optional web search (`QIANFAN_BASE_URL` overrides the default endpoint) |
 | `DATAFORSEO_LOGIN` | DataForSEO login — optional, enables DataForSEO targets such as `chatgpt:dataforseo:online`, `gemini:dataforseo:online`, `google-ai-mode:dataforseo:online`, and `perplexity:dataforseo:online` |
