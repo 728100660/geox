@@ -3,6 +3,7 @@ import { buttonVariants } from "@workspace/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Separator } from "@workspace/ui/components/separator";
 import type { ReactNode } from "react";
+import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
 import { m } from "@/paraglide/messages";
@@ -79,7 +80,10 @@ export default function FullPageCard({
 
 	return (
 		<div className="min-h-screen bg-muted/30 flex items-center justify-center p-4">
-			<div className={`mx-auto ${className}`}>
+			<div className={`relative mx-auto ${className}`}>
+				<div className="absolute top-0 right-0">
+					<LocaleSwitcher variant="compact" />
+				</div>
 				<div className="flex items-center justify-center space-x-3">
 					{markHref ? (
 						<Link to={markHref} aria-label={m.go_to_your_organizations()}>

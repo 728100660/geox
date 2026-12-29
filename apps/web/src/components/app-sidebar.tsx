@@ -11,6 +11,7 @@ import {
 	useSidebar,
 } from "@workspace/ui/components/sidebar";
 import { DemoModePill } from "@/components/demo-mode-pill";
+import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Logo } from "@/components/logo";
 import { NavAppInfo } from "@/components/nav-app-info";
 import { type NavGroup, NavMain } from "@/components/nav-main";
@@ -72,6 +73,9 @@ export function AppSidebar({ section, organization, brand }: AppSidebarProps) {
 			</SidebarContent>
 			<SidebarFooter>
 				<NavUser showOrganizations={section !== "account"} adminItems={section === "admin" ? [] : adminItems} />
+				<div className="flex justify-end px-3">
+					<LocaleSwitcher variant="labeled" />
+				</div>
 				<NavAppInfo />
 			</SidebarFooter>
 		</Sidebar>
