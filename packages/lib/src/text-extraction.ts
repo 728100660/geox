@@ -169,6 +169,13 @@ export function extractTextFromZai(rawOutput: any): string {
 	]);
 }
 
+export function extractTextFromOpenAICompatible(rawOutput: any): string {
+	return firstText("No text content found in OpenAI-compatible output.", [
+		() => textOrNull(rawOutput?.choices?.[0]?.message?.content),
+		() => textOrNull(rawOutput?.output?.[0]?.content?.[0]?.text),
+	]);
+}
+
 export function extractTextFromOlostep(rawOutput: any): string {
 	return firstText("No text content found in Olostep output.", [
 		() => {
@@ -542,6 +549,26 @@ export function extractCitationsFromZai(rawOutput: any): Citation[] {
 	});
 }
 
+export function extractCitationsFromOpenAICompatible(rawOutput: any): Citation[] {
+	return collectCitations((add) => {
+		const message = rawOutput?.choices?.[0]?.message;
+		for (const ann of asArray(message?.annotations)) {
+			if (ann?.type !== "url_citation") continue;
+			const cite = ann.url_citation ?? ann;
+			add(cite?.url, cite?.title);
+		}
+		const results = [
+			...asArray(message?.search_results),
+			...asArray(rawOutput?.search_info?.search_results),
+			...asArray(message?.references),
+			...asArray(rawOutput?.references),
+		];
+		for (const result of results) {
+			add(result?.url ?? result?.link, result?.title ?? result?.site_name ?? result?.name);
+		}
+	});
+}
+
 export function extractCitationsFromOlostep(rawOutput: any): Citation[] {
 	return collectCitations((add) => {
 		const jsonStr = rawOutput?.json_content ?? rawOutput?.result?.json_content;
@@ -661,6 +688,10 @@ interface Extractor {
 }
 
 const OPENAI: Extractor = { text: extractTextFromOpenAI, citations: extractCitationsFromOpenAI };
+const OPENAI_COMPATIBLE: Extractor = {
+	text: extractTextFromOpenAICompatible,
+	citations: extractCitationsFromOpenAICompatible,
+};
 const ANTHROPIC: Extractor = { text: extractTextFromAnthropic, citations: extractCitationsFromAnthropic };
 const DATAFORSEO: Extractor = { text: extractTextFromDataforseo, citations: extractCitationsFromDataforseo };
 
@@ -675,6 +706,12 @@ const EXTRACTORS: Record<string, Extractor> = {
 	"mistral-api": { text: extractTextFromMistral, citations: extractCitationsFromMistral },
 	"gemini-api": { text: extractTextFromGemini, citations: extractCitationsFromGemini },
 	"zai-api": { text: extractTextFromZai, citations: extractCitationsFromZai },
+	"deepseek-api": OPENAI_COMPATIBLE,
+	"dashscope-api": OPENAI_COMPATIBLE,
+	"hunyuan-api": OPENAI_COMPATIBLE,
+	"moonshot-api": OPENAI_COMPATIBLE,
+	"ark-api": OPENAI_COMPATIBLE,
+	"qianfan-api": OPENAI_COMPATIBLE,
 	dataforseo: DATAFORSEO,
 	google: DATAFORSEO,
 	"google-ai-mode": DATAFORSEO,

@@ -111,6 +111,9 @@ Elmo tracks each model in up to three ways: scraping the real consumer app, call
 | DeepSeek | – | ✅ | ✅ |
 | Kimi | – | ✅ | ✅ |
 | Qwen | – | ✅ | ✅ |
+| Hunyuan | – | ✅ | ✅ |
+| Doubao | – | ✅ | ✅ |
+| ERNIE | – | ✅ | ✅ |
 | Any other OpenRouter model | – | ✅ | ✅ |
 
 ## Who Elmo Is For

@@ -113,6 +113,12 @@ export const API_PROVIDER_LABELS = [
 	["mistral-api", "Mistral API"],
 	["gemini-api", "Gemini API"],
 	["zai-api", "Z.ai API"],
+	["deepseek-api", "DeepSeek API"],
+	["dashscope-api", "Alibaba Cloud Model Studio API"],
+	["hunyuan-api", "Tencent Hunyuan API"],
+	["moonshot-api", "Moonshot API"],
+	["ark-api", "Volcengine Ark API"],
+	["qianfan-api", "Baidu Qianfan API"],
 	["openrouter", "OpenRouter"],
 ] as const;
 
@@ -194,6 +200,16 @@ export const UNMONITORED_TARGETS = [
 	"gemini:gemini-api:gemini-3.8-flash:online",
 	"glm:zai-api:glm-5.2",
 	"glm:zai-api:glm-5.2:online",
+	"deepseek:deepseek-api:deepseek-chat",
+	"qwen:dashscope-api:qwen-plus",
+	"qwen:dashscope-api:qwen-plus:online",
+	"hunyuan:hunyuan-api:hy4",
+	"hunyuan:hunyuan-api:hy4:online",
+	"kimi:moonshot-api:kimi-k2.5",
+	"doubao:ark-api:doubao-seed-2-2-turbo-261215",
+	"doubao:ark-api:doubao-seed-2-2-turbo-261215:online",
+	"ernie:qianfan-api:ernie-5.1",
+	"ernie:qianfan-api:ernie-5.1:online",
 ];
 
 export const SUPPORTED_TARGETS = [...STATUS_TARGETS, ...UNMONITORED_TARGETS];

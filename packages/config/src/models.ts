@@ -19,6 +19,9 @@ export const KNOWN_MODELS: Record<string, ModelMeta> = {
 	kimi: { label: "Kimi", iconId: "moonshotai" },
 	qwen: { label: "Qwen", iconId: "qwen" },
 	glm: { label: "GLM", iconId: "zai" },
+	hunyuan: { label: "Hunyuan", iconId: "generic" },
+	doubao: { label: "Doubao", iconId: "generic" },
+	ernie: { label: "ERNIE", iconId: "generic" },
 	meta: { label: "Meta", iconId: "meta" },
 };
 

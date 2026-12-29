@@ -171,6 +171,93 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"Z.ai API base URL. Defaults to https://api.z.ai/api/paas/v4; set https://open.bigmodel.cn/api/paas/v4 for a mainland China account or https://api.z.ai/api/coding/paas/v4 for a GLM Coding Plan key.",
 	},
 	{
+		name: "DEEPSEEK_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "deepseek-api",
+		description: "DeepSeek API key.",
+	},
+	{
+		name: "DEEPSEEK_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description: "DeepSeek API base URL. Defaults to https://api.deepseek.com/v1.",
+	},
+	{
+		name: "DASHSCOPE_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "dashscope-api",
+		description: "Alibaba Cloud Model Studio (Qwen) API key.",
+	},
+	{
+		name: "DASHSCOPE_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Alibaba Cloud Model Studio OpenAI-compatible base URL. Defaults to https://dashscope.aliyuncs.com/compatible-mode/v1; set a regional workspace URL when needed.",
+	},
+	{
+		name: "HUNYUAN_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "hunyuan-api",
+		description: "Tencent Hunyuan (TokenHub) API key.",
+	},
+	{
+		name: "HUNYUAN_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description: "Tencent Hunyuan API base URL. Defaults to https://tokenhub.tencentmaas.com/v1.",
+	},
+	{
+		name: "MOONSHOT_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "moonshot-api",
+		description: "Moonshot (Kimi) API key.",
+	},
+	{
+		name: "MOONSHOT_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Moonshot API base URL. Defaults to https://api.moonshot.cn/v1; set https://api.moonshot.ai/v1 for an international account.",
+	},
+	{
+		name: "ARK_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "ark-api",
+		description: "Volcengine Ark (Doubao) API key.",
+	},
+	{
+		name: "ARK_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description: "Volcengine Ark API base URL. Defaults to https://ark.cn-beijing.volces.com/api/v3.",
+	},
+	{
+		name: "ARK_RESEARCH_MODEL",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Volcengine Ark model or endpoint id used for onboarding and the Opportunities report, since SCRAPE_TARGETS supplies one per target.",
+	},
+	{
+		name: "QIANFAN_API_KEY",
+		scope: "server",
+		requiredBy: "dynamic-scrape-targets",
+		provider: "qianfan-api",
+		description: "Baidu Qianfan (ERNIE) API key.",
+	},
+	{
+		name: "QIANFAN_BASE_URL",
+		scope: "server",
+		requiredBy: "optional",
+		description: "Baidu Qianfan API base URL. Defaults to https://qianfan.baidubce.com/v2.",
+	},
+	{
 		name: "SCRAPE_TARGETS",
 		scope: "server",
 		requiredBy: VALIDATED_MODES,

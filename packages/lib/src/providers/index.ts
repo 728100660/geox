@@ -3,6 +3,7 @@ import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { anthropicApi } from "./registry/anthropic-api";
 import { brightdata } from "./registry/brightdata";
 import { cloro } from "./registry/cloro";
+import { arkApi, dashscopeApi, deepseekApi, hunyuanApi, moonshotApi, qianfanApi } from "./registry/cn-providers";
 import { dataforseo } from "./registry/dataforseo";
 import { geminiApi } from "./registry/gemini-api";
 import { mistralApi } from "./registry/mistral-api";
@@ -39,6 +40,12 @@ const providerMap: Record<string, Provider> = {
 	"mistral-api": mistralApi,
 	"gemini-api": geminiApi,
 	"zai-api": zaiApi,
+	"deepseek-api": deepseekApi,
+	"dashscope-api": dashscopeApi,
+	"hunyuan-api": hunyuanApi,
+	"moonshot-api": moonshotApi,
+	"ark-api": arkApi,
+	"qianfan-api": qianfanApi,
 	dataforseo,
 	openrouter,
 	stub,

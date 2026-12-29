@@ -67,6 +67,12 @@ The Query Fan-Out page shows the web searches an engine ran while answering a pr
 | Mistral API | ✅ |
 | Gemini API | ✅ |
 | Z.ai API | – |
+| DeepSeek API | Unknown |
+| Alibaba Cloud Model Studio API | Unknown |
+| Tencent Hunyuan API | Unknown |
+| Moonshot API | Unknown |
+| Volcengine Ark API | Unknown |
+| Baidu Qianfan API | Unknown |
 | OpenRouter | – |
 
 {/* fanout-support:end */}
@@ -234,6 +240,12 @@ These hit the provider API directly — cheaper per token than scrapers, but the
 | **Mistral API** (`MISTRAL_API_KEY`) | Mistral Small / Medium / Large, optional web search via the beta Conversations API | pass-through |
 | **Gemini API** (`GEMINI_API_KEY`) | Gemini models, optional Google Search grounding (Gemini-like, but not the real Gemini app) | pass-through |
 | **Z.ai API** (`ZAI_API_KEY`) | GLM models (`glm-5.2`, `glm-5.3`, ...), optional web search via Z.ai's `web_search` tool | pass-through |
+| **DeepSeek API** (`DEEPSEEK_API_KEY`) | `deepseek-chat`, `deepseek-reasoner` (no built-in web search) | pass-through |
+| **Alibaba Cloud Model Studio API** (`DASHSCOPE_API_KEY`) | Qwen models, optional web search via `enable_search` | pass-through |
+| **Tencent Hunyuan API** (`HUNYUAN_API_KEY`) | Hunyuan models via TokenHub, optional web search via `web_search_options` | pass-through |
+| **Moonshot API** (`MOONSHOT_API_KEY`) | Kimi models (no built-in web search on this route) | pass-through |
+| **Volcengine Ark API** (`ARK_API_KEY`) | Doubao models or inference endpoints, optional web search via `web_search_options` | pass-through |
+| **Baidu Qianfan API** (`QIANFAN_API_KEY`) | ERNIE models, optional web search via `web_search` | pass-through |
 | **OpenRouter** (`OPENROUTER_API_KEY`) | Any OpenRouter-hosted model (Claude, Llama, Mistral, etc.) | pass-through |
 | **DataForSEO** (`DATAFORSEO_LOGIN` + `DATAFORSEO_PASSWORD`) | ChatGPT, Gemini, or Perplexity through its LLM Responses API — see [Pinning a model](#pinning-a-model) | pass-through |
 
@@ -247,6 +259,12 @@ chatgpt:openai-api:gpt-6-luna:online
 mistral:mistral-api:mistral-medium-latest:online
 gemini:gemini-api:gemini-3.8-flash:online
 glm:zai-api:glm-5.2:online
+deepseek:deepseek-api:deepseek-chat
+qwen:dashscope-api:qwen-plus:online
+hunyuan:hunyuan-api:hy4:online
+kimi:moonshot-api:kimi-k2.5
+doubao:ark-api:ep-your-endpoint-id:online
+ernie:qianfan-api:ernie-5.1:online
 claude:openrouter:anthropic/claude-haiku-5.5
 grok:openrouter:x-ai/grok-4.7:online
 meta:openrouter:meta/muse-spark-1.3:online
@@ -269,6 +287,8 @@ For OpenAI, set `OPENAI_BASE_URL` to send requests somewhere other than the defa
 | LiteLLM proxy | `https://<your-litellm-host>/v1` | LiteLLM virtual key |
 
 Elmo calls the Responses API, so the endpoint has to implement it, and `:online` targets also need its `web_search` tool.
+
+The Chinese direct API providers all use OpenAI-compatible Chat Completions. Each has a `*_BASE_URL` override for regional or international accounts; `ARK_RESEARCH_MODEL` supplies the Volcengine Ark model or endpoint id used for onboarding and the Opportunities report, since `SCRAPE_TARGETS` supplies one per target. `:online` enables each provider's built-in web search (Alibaba Cloud `enable_search`, Tencent `web_search_options`, Volcengine `web_search_options`, Baidu `web_search`); DeepSeek and Moonshot have no built-in web search on this route, so omit `:online` for them. None of these direct APIs reproduce the Chinese consumer apps' own retrieval and ranking — use a consumer-surface scraper when that's what you need to measure.
 
 For Gemini, `:online` turns on grounding with Google Search, which Google bills per search query on top of tokens. Get a key from [Google AI Studio](https://aistudio.google.com/apikey).
 
@@ -315,9 +335,9 @@ SCRAPE_TARGETS=chatgpt:dataforseo:online,google-ai-mode:dataforseo:online
 model:provider[:version][:online]
 ```
 
-- `model` — the AI surface being tracked (`chatgpt`, `claude`, `google-ai-mode`, `google-ai-overview`, `gemini`, `bing-ai-mode`, `perplexity`, `grok`, `kimi`, `meta`, `glm`).
-- `provider` — how to reach it (`cloro`, `brightdata`, `oxylabs`, `searchapi`, `olostep`, `dataforseo`, `openai-api`, `anthropic-api`, `mistral-api`, `zai-api`, `gemini-api`, `openrouter`).
-- `version` — required for `openai-api`, `anthropic-api`, `mistral-api`, `zai-api`, `gemini-api`, `openrouter`. Optional for scrapers (pass a BrightData dataset id here, or a DataForSEO `model_name` to switch that target to the LLM Responses API).
+- `model` — the AI surface being tracked (`chatgpt`, `claude`, `google-ai-mode`, `google-ai-overview`, `gemini`, `bing-ai-mode`, `perplexity`, `grok`, `kimi`, `meta`, `glm`, `hunyuan`, `doubao`, `ernie`).
+- `provider` — how to reach it (`cloro`, `brightdata`, `oxylabs`, `searchapi`, `olostep`, `dataforseo`, `openai-api`, `anthropic-api`, `mistral-api`, `zai-api`, `gemini-api`, `deepseek-api`, `dashscope-api`, `hunyuan-api`, `moonshot-api`, `ark-api`, `qianfan-api`, `openrouter`).
+- `version` — required for `openai-api`, `anthropic-api`, `mistral-api`, `zai-api`, `gemini-api`, `ark-api`, `openrouter`. Optional for scrapers (pass a BrightData dataset id here, or a DataForSEO `model_name` to switch that target to the LLM Responses API).
 - `:online` — append to enable web search. Required for most scraped models since the live UIs always search.
 
 Entries are comma-separated.
