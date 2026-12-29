@@ -24,6 +24,7 @@ export default defineConfig({
 				extends: true,
 				test: {
 					name: "unit",
+					setupFiles: ["src/test/setup-locale.ts"],
 					include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
 					exclude: ["src/**/*.integration.test.ts"],
 				},

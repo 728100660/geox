@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import type { Entitlements } from "@workspace/config/entitlements";
 import { getFanoutSupport } from "@workspace/config/fanout-support";
 import { countrySchema, languageSchema } from "@workspace/config/markets";
@@ -41,6 +42,7 @@ import {
 } from "@/lib/auth/helpers";
 import { normalizeBrandUpdate } from "@/lib/brand-settings";
 import { validateWebsiteUrl } from "@/lib/brand-website";
+import { countryCodeFromHeaders, marketForCountry } from "@/lib/geo-locale";
 import type { TrackedTarget } from "@/lib/model-filter";
 import { type LocaleUse, localesInUse } from "@/lib/prompt-scope";
 import { m } from "@/paraglide/messages";
@@ -206,6 +208,14 @@ export const createBrandFn = createServerFn({ method: "POST" })
 
 		const defaultDomains = getDefaultBrandDomains();
 		const enabledModels = await resolveCreateEnabledModels(data.brandId, data.enabledModels);
+		const country = (() => {
+			try {
+				return countryCodeFromHeaders(getRequest().headers);
+			} catch {
+				return null;
+			}
+		})();
+		const market = marketForCountry(country);
 		const created = await claimNewBrandSlug(() =>
 			db.transaction(async (tx) => {
 				const slug = await findUnusedBrandSlug(data.brandId, slugify(data.brandName, "brand"), tx);
@@ -218,6 +228,8 @@ export const createBrandFn = createServerFn({ method: "POST" })
 							name: data.brandName,
 							slug,
 							website: urlValidation.formattedUrl,
+							country: market.country,
+							language: market.language,
 							enabled: true,
 							...(enabledModels && { enabledModels }),
 							...(defaultDomains.length > 0 && { additionalDomains: defaultDomains }),

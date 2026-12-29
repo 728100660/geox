@@ -3,9 +3,13 @@ import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { NotFoundPage } from "./components/not-found-page";
 import * as TanstackQuery from "./integrations/tanstack-query/root-provider";
+import { GEO_LOCALE_STRATEGY } from "./lib/geo-locale";
 import { rememberViewerTimezone } from "./lib/viewer-timezone";
+import { defineCustomClientStrategy } from "./paraglide/runtime";
 import { DefaultErrorComponent, DefaultPendingComponent } from "./router-default-components";
 import { routeTree } from "./routeTree.gen";
+
+let clientStrategiesRegistered = false;
 
 // Raised by browsers and extensions rather than the app, and not actionable.
 const BROWSER_NOISE = [
@@ -39,7 +43,16 @@ export const getRouter = () => {
 		});
 	}
 
-	if (!router.isServer) rememberViewerTimezone();
+	if (!router.isServer) {
+		if (!clientStrategiesRegistered) {
+			clientStrategiesRegistered = true;
+			defineCustomClientStrategy(GEO_LOCALE_STRATEGY, {
+				getLocale: () => undefined,
+				setLocale: () => {},
+			});
+		}
+		rememberViewerTimezone();
+	}
 
 	setupRouterSsrQueryIntegration({ router, queryClient: rqContext.queryClient });
 

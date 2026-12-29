@@ -3,7 +3,19 @@ import * as Sentry from "@sentry/tanstackstart-react";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { startCredentialRefresh } from "@workspace/lib/secrets";
 import { AD_TAG_CSP } from "@workspace/ui/lib/ad-tags";
+import {
+	countryCodeFromHeaders,
+	GEO_LOCALE_STRATEGY,
+	hasLocaleCookie,
+	LOCALE_COOKIE_NAME,
+	localeForCountry,
+} from "@/lib/geo-locale";
+import { defineCustomServerStrategy, getLocale } from "@/paraglide/runtime";
 import { paraglideMiddleware } from "@/paraglide/server";
+
+defineCustomServerStrategy(GEO_LOCALE_STRATEGY, {
+	getLocale: (request) => localeForCountry(request ? countryCodeFromHeaders(request.headers) : null),
+});
 
 // Not awaited: the app has to serve sign-in and settings whether or not the
 // credential store is reachable.
@@ -57,7 +69,18 @@ export default createServerEntry(
 		// each other, so without its own scope the user set on it would stick to every later one.
 		fetch: (request: Request) =>
 			Sentry.withIsolationScope(async () => {
-				const response = await paraglideMiddleware(request, () => handler.fetch(request));
+				let resolvedLocale: string | undefined;
+				const response = await paraglideMiddleware(request, () => {
+					resolvedLocale = getLocale();
+					return handler.fetch(request);
+				});
+				const isDocument = request.headers.get("accept")?.includes("text/html") ?? false;
+				if (isDocument && resolvedLocale && !hasLocaleCookie(request.headers.get("cookie"))) {
+					response.headers.append(
+						"Set-Cookie",
+						`${LOCALE_COOKIE_NAME}=${resolvedLocale}; Path=/; Max-Age=31536000; SameSite=Lax`,
+					);
+				}
 				return addSecurityHeaders(response);
 			}),
 	}),

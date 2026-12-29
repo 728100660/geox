@@ -90,7 +90,12 @@ export const test = base.extend<
 	},
 
 	// Here rather than in the auto fixture, so a spec that only takes `request` builds no browser context.
-	context: async ({ context, _consoleErrorLog }, use) => {
+	context: async ({ context, _consoleErrorLog, baseURL }, use) => {
+		// The product defaults to Chinese, while existing specs assert on English UI text.
+		if (baseURL) {
+			await context.addCookies([{ name: "PARAGLIDE_LOCALE", value: "en", url: baseURL }]);
+		}
+
 		// A page route still wins over this one (see support-chat.spec.ts).
 		await context.route(CRISP_HOSTS, (route) => route.abort());
 
