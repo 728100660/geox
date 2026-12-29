@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	adaptivePool,
 	JEV_MODEL,
@@ -22,6 +22,23 @@ const respond = (status: number, body: unknown) =>
 	) as unknown as typeof fetch;
 
 describe("typesafeTransport", () => {
+	afterEach(() => vi.unstubAllEnvs());
+
+	it("uses the default TypeSafe endpoint unless one is configured", async () => {
+		const fetchImpl = respond(200, {
+			answers: { brand__verdict: { choice: "positive", probabilities: { positive: 0.9, neutral: 0.1 } } },
+		});
+		await typesafeTransport("secret", fetchImpl)(request);
+		expect((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe(
+			"https://api.typesafe.ai/v1/systemone",
+		);
+		vi.stubEnv("TYPESAFE_ENDPOINT", "https://example.com/v1/systemone/");
+		await typesafeTransport("secret", fetchImpl)(request);
+		expect((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[1][0]).toBe(
+			"https://example.com/v1/systemone",
+		);
+	});
+
 	it("sends the request with the key and returns every answer", async () => {
 		const fetchImpl = respond(200, {
 			answers: { brand__verdict: { choice: "positive", probabilities: { positive: 0.9, neutral: 0.1 } } },

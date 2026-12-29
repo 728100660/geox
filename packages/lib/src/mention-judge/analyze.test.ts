@@ -211,6 +211,22 @@ describe("createMentionAnalyzer", () => {
 		});
 	});
 
+	it("sends the configured model to the configured /v1/systemone endpoint", async () => {
+		vi.stubEnv("TYPESAFE_ENDPOINT", "https://dashscope.aliyuncs.com/compatible-mode/v1/systemone/");
+		vi.stubEnv("TYPESAFE_MODEL", "decision-model-preview");
+		expect(await firstCall(() => createMentionAnalyzer("ts-key", noOpenRouter))).toMatchObject({
+			url: "https://dashscope.aliyuncs.com/compatible-mode/v1/systemone",
+			model: "decision-model-preview",
+			authorization: "Bearer ts-key",
+		});
+	});
+
+	it("stamps a custom judge model apart from Jev's, so switching re-judges past answers", () => {
+		const jevVersion = createMentionAnalyzer("ts-key", noOpenRouter).judgeVersion;
+		vi.stubEnv("TYPESAFE_MODEL", "decision-model-preview");
+		expect(createMentionAnalyzer("ts-key", noOpenRouter).judgeVersion).not.toBe(jevVersion);
+	});
+
 	it("stops at a rejected OpenRouter key without trying TypeSafe", async () => {
 		const call = await firstCall(() => createMentionAnalyzer("", openRouter));
 		expect(call.calls).toBe(1);

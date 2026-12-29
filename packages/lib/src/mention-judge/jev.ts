@@ -2,9 +2,18 @@
 
 export const JEV_MODEL = "jev-1.16.0";
 export const OPENROUTER_JEV_MODEL = "typesafe/jev-1.16";
-const TYPESAFE_ENDPOINT = "https://api.typesafe.ai/v1/systemone";
+const DEFAULT_TYPESAFE_ENDPOINT = "https://api.typesafe.ai/v1/systemone";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/systemone";
 const TIMEOUT_MS = 30_000;
+
+/** Lets an operator point `TYPESAFE_API_KEY` at a /v1/systemone-compatible judge endpoint. */
+export function typesafeEndpoint(): string {
+	return process.env.TYPESAFE_ENDPOINT?.trim().replace(/\/+$/, "") || DEFAULT_TYPESAFE_ENDPOINT;
+}
+
+export function typesafeModel(): string {
+	return process.env.TYPESAFE_MODEL?.trim() || JEV_MODEL;
+}
 
 export interface JevChoiceQuestion {
 	type: "choice";
@@ -45,7 +54,7 @@ export class RateLimited extends Error {
 export class TooLarge extends Error {}
 
 export function typesafeTransport(apiKey: string, fetchImpl: typeof fetch = fetch): JevTransport {
-	return systemOneTransport(TYPESAFE_ENDPOINT, () => apiKey, "TYPESAFE_API_KEY", fetchImpl);
+	return systemOneTransport(typesafeEndpoint(), () => apiKey, "TYPESAFE_API_KEY", fetchImpl);
 }
 
 /** Reads the key on every call, so a key rotated in settings takes effect without a restart. */

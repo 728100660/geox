@@ -89,7 +89,9 @@ Elmo uses [Jev](https://typesafe.ai) from TypeSafe to read each answer. Jev deci
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `TYPESAFE_API_KEY` | TypeSafe API key for Jev. When set, Elmo calls TypeSafe directly, even if `OPENROUTER_API_KEY` is set too. | — |
+| `TYPESAFE_API_KEY` | TypeSafe API key for Jev, or the key for a `/v1/systemone`-compatible judge endpoint. When set, Elmo calls that endpoint directly, even if `OPENROUTER_API_KEY` is set too. | — |
+| `TYPESAFE_ENDPOINT` | Override the `/v1/systemone` URL called with `TYPESAFE_API_KEY` (for example, a regional decision-model service). | `https://api.typesafe.ai/v1/systemone` |
+| `TYPESAFE_MODEL` | Model name sent to that endpoint. Past judgements are re-run when this changes. | `jev-1.16.0` |
 | `OPENROUTER_API_KEY` | Without `TYPESAFE_API_KEY`, Elmo calls Jev through OpenRouter with this key. | — |
 | `REPROCESS_DAYS` | How far back reprocessing (re-extracting and re-judging history) goes, in days, or `all` | `90` |
 

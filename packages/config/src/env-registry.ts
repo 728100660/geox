@@ -240,7 +240,21 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		// The worker refuses to start without it or OPENROUTER_API_KEY; the web app never uses it.
 		requiredBy: "optional",
 		description:
-			"API key for Jev (typesafe.ai), which judges which answers mention a brand or competitor, and the sentiment toward each. The worker needs this or OPENROUTER_API_KEY, and calls TypeSafe directly when both are set.",
+			"API key for Jev (typesafe.ai), or a /v1/systemone-compatible judge endpoint, which decides which answers mention a brand or competitor, and the sentiment toward each. The worker needs this or OPENROUTER_API_KEY, and calls it directly when both are set.",
+	},
+	{
+		name: "TYPESAFE_ENDPOINT",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Override the /v1/systemone endpoint called with TYPESAFE_API_KEY. Defaults to https://api.typesafe.ai/v1/systemone; set it to a compatible provider such as Alibaba Cloud Model Studio's decision-model-preview.",
+	},
+	{
+		name: "TYPESAFE_MODEL",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Model name sent to the /v1/systemone endpoint called with TYPESAFE_API_KEY. Defaults to jev-1.16.0; set it to the model ID required by TYPESAFE_ENDPOINT, such as decision-model-preview.",
 	},
 	{
 		name: "REPROCESS_DAYS",

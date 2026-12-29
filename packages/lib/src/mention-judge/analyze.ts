@@ -19,6 +19,7 @@ import {
 	openRouterTransport,
 	stubTransport,
 	TooLarge,
+	typesafeModel,
 	typesafeTransport,
 } from "./jev";
 import { matcher, mentionOffsets, quoteOptions, type Sentence, sentences } from "./passages";
@@ -277,7 +278,11 @@ export function createMentionAnalyzer(
 		);
 		return jevAnalyzer(stubTransport, 8, "stub", "stub+request-1");
 	}
-	if (apiKey?.trim()) return jevAnalyzer(adaptivePool(typesafeTransport(apiKey.trim())), MAX_IN_FLIGHT);
+	if (apiKey?.trim()) {
+		const model = typesafeModel();
+		const judgeVersion = model === JEV_MODEL ? JUDGE_VERSION : `${JUDGE_VERSION}+${model}`;
+		return jevAnalyzer(adaptivePool(typesafeTransport(apiKey.trim())), MAX_IN_FLIGHT, model, judgeVersion);
+	}
 	if (openRouterKey()?.trim()) {
 		console.log("[mention-judge] No TYPESAFE_API_KEY: calling Jev through OpenRouter, billed to OPENROUTER_API_KEY.");
 		return jevAnalyzer(

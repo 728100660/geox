@@ -57,6 +57,8 @@ declare global {
 			readonly OXYLABS_PASSWORD?: string;
 			readonly CLORO_API_KEY?: string;
 			readonly TYPESAFE_API_KEY?: string;
+			readonly TYPESAFE_ENDPOINT?: string;
+			readonly TYPESAFE_MODEL?: string;
 			readonly REPROCESS_DAYS?: string;
 			readonly JINA_API_KEY?: string;
 			readonly ONBOARDING_LLM_TARGET?: string;
