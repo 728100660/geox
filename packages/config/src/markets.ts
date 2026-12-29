@@ -5,7 +5,7 @@ export interface Market {
 	language: string;
 }
 
-export const DEFAULT_MARKET: Market = { country: "US", language: "en" };
+export const DEFAULT_MARKET: Market = { country: "CN", language: "zh" };
 
 interface Country {
 	code: string;
@@ -21,6 +21,7 @@ export const COUNTRIES: readonly Country[] = [
 	{ code: "BR", name: "Brazil", numeric: 76 },
 	{ code: "CA", name: "Canada", numeric: 124 },
 	{ code: "CL", name: "Chile", numeric: 152 },
+	{ code: "CN", name: "China", numeric: 156 },
 	{ code: "CO", name: "Colombia", numeric: 170 },
 	{ code: "HR", name: "Croatia", numeric: 191 },
 	{ code: "CZ", name: "Czech Republic", numeric: 203 },

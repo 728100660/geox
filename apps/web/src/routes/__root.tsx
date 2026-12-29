@@ -46,7 +46,7 @@ interface RouterContext {
 // rest of the app's URLs name customers' organizations and brands.
 const CLOUD_AD_PAGE_VIEW_PATHS = new Set(["/auth/register", "/choose-plan"]);
 
-const OG_LOCALES: Record<Locale, string> = { en: "en_US" };
+const OG_LOCALES: Record<Locale, string> = { zh: "zh_CN", en: "en_US" };
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	notFoundComponent: NotFoundPage,
