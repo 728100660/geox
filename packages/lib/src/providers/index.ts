@@ -13,6 +13,7 @@ import { openrouter } from "./registry/openrouter";
 import { oxylabs } from "./registry/oxylabs";
 import { searchapi } from "./registry/searchapi";
 import { stub } from "./registry/stub";
+import { tobeseen } from "./registry/tobeseen";
 import { zaiApi } from "./registry/zai-api";
 import type { ModelConfig, Provider, ProviderAccess } from "./types";
 
@@ -48,6 +49,7 @@ const providerMap: Record<string, Provider> = {
 	"qianfan-api": qianfanApi,
 	dataforseo,
 	openrouter,
+	tobeseen,
 	stub,
 };
 

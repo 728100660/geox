@@ -27,6 +27,8 @@ const OXYLABS_MODELS = ["chatgpt", "google-ai-mode", "google-ai-overview"] as co
 
 const CLORO_MODELS = ["chatgpt", "google-ai-mode", "google-ai-overview", "gemini", "bing-ai-mode", "meta"] as const;
 
+const TOBESEEN_MODELS = ["doubao", "deepseek", "kimi", "qwen", "yuanbao", "ernie"] as const;
+
 export const DEFAULT_SCRAPER_MODELS = ["chatgpt", "google-ai-mode"] as const;
 
 // DataForSEO has no Perplexity scraper, so Perplexity goes through its LLM Responses API.
@@ -234,6 +236,25 @@ export const PROVIDER_PROMPTS: ProviderSpec[] = [
 			})),
 			initialValues: [formatScrapeTarget({ model: "google-ai-mode", provider: "dataforseo", webSearch: true })],
 			required: false,
+		},
+	},
+	{
+		id: "tobeseen",
+		kind: "scraper",
+		label: providerLabel("tobeseen"),
+		costHint: "Chinese consumer apps — Doubao, DeepSeek, Kimi, Qwen, Yuanbao, ERNIE",
+		confirmDefault: false,
+		credentials: [{ envKey: "TOBESEEN_API_KEY", message: "To Be Seen API key", secret: true, validate: required }],
+		picker: {
+			message: `LLM Providers to track via ${providerLabel("tobeseen")}`,
+			options: TOBESEEN_MODELS.map((model) => ({
+				value: formatScrapeTarget({ model, provider: "tobeseen", webSearch: true }),
+				label: model,
+			})),
+			initialValues: TOBESEEN_MODELS.map((model) =>
+				formatScrapeTarget({ model, provider: "tobeseen", webSearch: true }),
+			),
+			required: true,
 		},
 	},
 ];

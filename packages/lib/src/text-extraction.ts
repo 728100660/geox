@@ -352,6 +352,25 @@ export function extractTextFromSearchapi(rawOutput: any): string {
 	return firstText("No text content found in SearchApi output.", [() => searchapiText(rawOutput)]);
 }
 
+/**
+ * The conversation block in a To Be Seen result: the detail endpoint wraps it
+ * in `result`; stored callback payloads and older incremental items can nest it
+ * under `answer`. Both spell the answer `content` or, in older payloads, `answer`.
+ */
+export function tobeseenConversation(rawOutput: any): Record<string, any> | null {
+	const source = rawOutput?.result ?? rawOutput;
+	const conversation = source?.conversation ?? source?.answer?.conversation;
+	return conversation && typeof conversation === "object" ? conversation : null;
+}
+
+export function extractTextFromTobeseen(rawOutput: any): string {
+	const conversation = tobeseenConversation(rawOutput);
+	return firstText("No text content found in To Be Seen output.", [
+		() => textOrNull(conversation?.content),
+		() => textOrNull(conversation?.answer),
+	]);
+}
+
 export function extractTextContent(rawOutput: any, providerOrEngine: string): string {
 	return (extractor(providerOrEngine)?.text ?? tryGenericExtraction)(rawOutput);
 }
@@ -386,6 +405,7 @@ const EXTRACTION_FAILURE_SENTINELS: ReadonlySet<string> = new Set([
 	"No text content found in OpenRouter output.",
 	"No text content found in Oxylabs output.",
 	"No text content found in SearchApi output.",
+	"No text content found in To Be Seen output.",
 	"No text content found in Z.ai output.",
 	"Unknown provider format - cannot extract text content.",
 ]);
@@ -714,6 +734,14 @@ export function extractCitationsFromSearchapi(rawOutput: any): Citation[] {
 	});
 }
 
+export function extractCitationsFromTobeseen(rawOutput: any): Citation[] {
+	return collectCitations((add) => {
+		for (const ref of asArray(tobeseenConversation(rawOutput)?.references)) {
+			add(ref?.url, ref?.title);
+		}
+	});
+}
+
 export function extractCitations(rawOutput: any, providerOrEngine: string): Citation[] {
 	return extractor(providerOrEngine)?.citations(rawOutput) ?? [];
 }
@@ -768,6 +796,7 @@ const EXTRACTORS: Record<string, Extractor> = {
 	brightdata: { text: extractTextFromBrightdata, citations: extractCitationsFromBrightdata },
 	oxylabs: { text: extractTextFromOxylabs, citations: extractCitationsFromOxylabs },
 	cloro: { text: extractTextFromCloro, citations: extractCitationsFromCloro },
+	tobeseen: { text: extractTextFromTobeseen, citations: extractCitationsFromTobeseen },
 };
 
 /**

@@ -105,6 +105,7 @@ export const SCRAPER_PROVIDER_LABELS = [
 	["searchapi", "SearchApi"],
 	["olostep", "Olostep"],
 	["dataforseo", "DataForSEO"],
+	["tobeseen", "To Be Seen"],
 ] as const;
 
 export const API_PROVIDER_LABELS = [
@@ -212,6 +213,12 @@ export const UNMONITORED_TARGETS = [
 	"doubao:ark-api:doubao-seed-2-2-turbo-261215:online",
 	"ernie:qianfan-api:ernie-5.1",
 	"ernie:qianfan-api:ernie-5.1:online",
+	"doubao:tobeseen:online",
+	"deepseek:tobeseen:online",
+	"kimi:tobeseen:online",
+	"qwen:tobeseen:online",
+	"yuanbao:tobeseen:online",
+	"ernie:tobeseen:online",
 ];
 
 export const SUPPORTED_TARGETS = [...STATUS_TARGETS, ...UNMONITORED_TARGETS];
