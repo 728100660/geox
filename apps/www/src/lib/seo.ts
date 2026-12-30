@@ -2,7 +2,7 @@ import { PLAN_KEYS, PLANS } from "@workspace/config/plans";
 import { getMarketingOgImage } from "./og";
 
 export const SITE_URL = "https://www.elmohq.com";
-export const SITE_NAME = "Elmo";
+export const SITE_NAME = "GOEX 极搜";
 // Fallback description for pages without their own, and the description on the
 // WebSite and SoftwareApplication entities. Spells out "answer engine
 // optimization" because answer engines expand the acronym when they search, and

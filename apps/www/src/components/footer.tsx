@@ -169,9 +169,9 @@ export function Footer() {
 			{/* Deliberately oversized and cropped by the page edge. */}
 			<Link
 				to="/"
-				className="-mb-[0.14em] block translate-y-[0.1em] select-none text-center font-titan-one text-[clamp(7rem,30vw,24rem)] lowercase leading-[0.8] tracking-[-0.02em] text-blue-600"
+				className="-mb-[0.14em] block translate-y-[0.1em] select-none text-center text-[clamp(4.5rem,17vw,14rem)] font-extrabold leading-[0.85] tracking-[-0.03em] text-[#0b2a4a]"
 			>
-				elmo
+				GOEX <span className="font-semibold text-[#0891b2]">极搜</span>
 			</Link>
 		</footer>
 	);

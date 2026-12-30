@@ -105,8 +105,8 @@ export function ChartExportPreview({
 							{name}
 						</span>
 					) : (
-						<span className="font-titan-one font-normal lowercase text-blue-600" style={{ fontSize: 24 }}>
-							{"elmo"}
+						<span className="font-extrabold tracking-tight text-[#0b2a4a]" style={{ fontSize: 22 }}>
+							GOEX <span className="font-semibold text-[#0891b2]">极搜</span>
 						</span>
 					)}
 				</div>

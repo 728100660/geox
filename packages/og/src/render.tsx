@@ -25,7 +25,6 @@ const ZINC = {
 // Only the faces in OG_FONTS exist.
 const SANS = "Geist Sans";
 const MONO = "Geist Mono";
-const WORDMARK = "Titan One";
 
 function parseHex(color: string): number | undefined {
 	const hex = color.trim().replace(/^#/, "");
@@ -194,7 +193,18 @@ export function OgHeader({ appName, iconDataUri, label }: OgHeaderOptions) {
 	return (
 		<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 60 }}>
 			{isElmo ? (
-				<div style={{ fontFamily: WORDMARK, fontSize: 60, lineHeight: 1, color: ELMO_BRAND_COLOR }}>elmo</div>
+				<div
+					style={{
+						fontFamily: SANS,
+						fontWeight: 800,
+						fontSize: 52,
+						lineHeight: 1,
+						letterSpacing: -1,
+						color: "#0b2a4a",
+					}}
+				>
+					GOEX <span style={{ color: ELMO_BRAND_COLOR, fontWeight: 600 }}>极搜</span>
+				</div>
 			) : (
 				<div style={{ display: "flex", alignItems: "center" }}>
 					{iconDataUri ? (

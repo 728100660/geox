@@ -10,22 +10,35 @@ interface LogoProps extends ComponentPropsWithoutRef<"div"> {
 	textClassName?: string;
 }
 
-/** Whether the Titan One wordmark renders — drives the font preload in `__root.tsx`. */
-export function usesWordmarkFont(branding: { icon?: string; name?: string } | undefined) {
-	const hasCustomBranding =
-		Boolean(branding?.icon && branding?.name) &&
-		(branding?.icon !== DEFAULT_APP_ICON || branding?.name !== DEFAULT_APP_NAME);
-	return !hasCustomBranding;
+/** GOEX uses system fonts, so no display-wordmark font preload is needed. */
+export function usesWordmarkFont(_branding: { icon?: string; name?: string } | undefined) {
+	return false;
+}
+
+function hasCustomBranding(
+	branding: { icon?: string; name?: string } | undefined,
+): branding is { icon: string; name: string } {
+	if (!branding?.icon || !branding?.name) return false;
+	return branding.icon !== DEFAULT_APP_ICON || branding.name !== DEFAULT_APP_NAME;
 }
 
 export function Logo({ className, iconClassName, textClassName, ...props }: LogoProps) {
 	const context = useRouteContext({ strict: false }) as { clientConfig?: ClientConfig };
 	const branding = context.clientConfig?.branding;
 
-	if (usesWordmarkFont(branding)) {
+	if (!hasCustomBranding(branding)) {
 		return (
 			<div {...props} className={cn("flex items-center gap-2", className)}>
-				<span className={cn("font-titan-one text-3xl font-normal lowercase text-blue-600", textClassName)}>elmo</span>
+				<img src={DEFAULT_APP_ICON} alt="" className={cn("size-7 shrink-0", iconClassName)} fetchPriority="low" />
+				<span
+					className={cn(
+						"flex items-baseline gap-1 text-xl font-extrabold tracking-tight text-[#0b2a4a] dark:text-slate-50",
+						textClassName,
+					)}
+				>
+					GOEX
+					<span className="text-[0.82em] font-semibold text-[#0891b2]">极搜</span>
+				</span>
 			</div>
 		);
 	}

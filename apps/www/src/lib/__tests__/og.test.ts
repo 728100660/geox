@@ -15,6 +15,8 @@ describe("getMarketingOgImage", () => {
 			["Pricing: Elmo", "Pricing"],
 			["Pricing  ·  Elmo", "Pricing"],
 			["Pricing · ELMO", "Pricing"],
+			["Pricing · GOEX 极搜", "Pricing"],
+			["Blog | GOEX", "Blog"],
 		])("removes the brand from the end of %j", (title, expected) => {
 			expect(titleOf(title)).toBe(expected);
 		});
@@ -26,6 +28,7 @@ describe("getMarketingOgImage", () => {
 			["Elmo: Pricing", "Pricing"],
 			["elmo · Pricing", "Pricing"],
 			["Elmo·Pricing", "Pricing"],
+			["GOEX 极搜 · Pricing", "Pricing"],
 		])("removes the brand from the start of %j", (title, expected) => {
 			expect(titleOf(title)).toBe(expected);
 		});

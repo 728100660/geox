@@ -13,8 +13,8 @@ export function getMarketingOgImage(opts: { title: string; description?: string;
 	// twice. Strip the brand prefix/suffix here. The og:title meta keeps the
 	// full string for crawlers — only the image gets the cleaner version.
 	const cleanTitle = opts.title
-		.replace(/^Elmo(?:\s*[·|:]\s*|\s+-\s+)/i, "")
-		.replace(/(?:\s*[·|:]\s*|\s+-\s+)Elmo$/i, "");
+		.replace(/^(?:Elmo|GOEX\s*极搜|GOEX)(?:\s*[·|:]\s*|\s+-\s+)/i, "")
+		.replace(/(?:\s*[·|:]\s*|\s+-\s+)(?:Elmo|GOEX\s*极搜|GOEX)$/i, "");
 	const params = new URLSearchParams();
 	params.set("title", cleanTitle);
 	if (opts.description) params.set("description", opts.description);
