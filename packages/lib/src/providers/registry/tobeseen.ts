@@ -24,6 +24,24 @@ const TOTAL_TIMEOUT_MS = 45 * 60 * 1000;
 const READ_RETRIES = 3;
 const MAX_RETRY_DELAY_MS = 30_000;
 const USER_ID = "elmo";
+/** The API caps in-flight requests per account (4 on list/query endpoints, 10 overall). */
+const MAX_CONCURRENT_REQUESTS = 3;
+
+let activeRequests = 0;
+const requestQueue: Array<() => void> = [];
+
+async function withRequestSlot<T>(work: () => Promise<T>): Promise<T> {
+	if (activeRequests >= MAX_CONCURRENT_REQUESTS) {
+		await new Promise<void>((resolve) => requestQueue.push(resolve));
+	}
+	activeRequests += 1;
+	try {
+		return await work();
+	} finally {
+		activeRequests -= 1;
+		requestQueue.shift()?.();
+	}
+}
 
 class ToBeSeenError extends Error {
 	transient: boolean;
@@ -67,24 +85,26 @@ function buildUrl(path: string, query?: RequestOptions["query"]): URL {
 }
 
 async function send(url: URL, method: "GET" | "POST", body?: string): Promise<{ res: Response; raw: string }> {
-	try {
-		const res = await fetch(url, {
-			method,
-			redirect: "manual",
-			headers: {
-				Authorization: `Bearer ${getCredential("TOBESEEN_API_KEY")}`,
-				Accept: "application/json",
-				...(body === undefined ? {} : { "Content-Type": "application/json" }),
-			},
-			body,
-			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-		});
-		return { res, raw: await res.text() };
-	} catch (error) {
-		throw new ToBeSeenError(`To Be Seen request failed (${error instanceof Error ? error.message : String(error)})`, {
-			transient: true,
-		});
-	}
+	return withRequestSlot(async () => {
+		try {
+			const res = await fetch(url, {
+				method,
+				redirect: "manual",
+				headers: {
+					Authorization: `Bearer ${getCredential("TOBESEEN_API_KEY")}`,
+					Accept: "application/json",
+					...(body === undefined ? {} : { "Content-Type": "application/json" }),
+				},
+				body,
+				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+			});
+			return { res, raw: await res.text() };
+		} catch (error) {
+			throw new ToBeSeenError(`To Be Seen request failed (${error instanceof Error ? error.message : String(error)})`, {
+				transient: true,
+			});
+		}
+	});
 }
 
 function parseJson(raw: string): any {
@@ -126,7 +146,8 @@ async function read<T>(path: string, query?: RequestOptions["query"]): Promise<T
 		} catch (error) {
 			if (!(error instanceof ToBeSeenError) || !error.transient || attempt === READ_RETRIES - 1) throw error;
 			lastError = error;
-			await sleep(Math.min(error.retryAfterMs ?? 1000 * 2 ** attempt, MAX_RETRY_DELAY_MS));
+			const backoff = 1000 * 2 ** attempt + Math.floor(Math.random() * 250);
+			await sleep(Math.min(error.retryAfterMs ?? backoff, MAX_RETRY_DELAY_MS));
 		}
 	}
 	throw lastError;
